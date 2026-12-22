@@ -1,0 +1,124 @@
+<!doctype html>
+<!-- Renders the README preview images: the real card from dist/ with mocked
+     ha-card / ha-icon and a mocked hass object that looks like the
+     PlayStation Network integration with friends. Not Home Assistant itself.
+
+     Parameters:  ?lang=en|de
+
+     Regenerate the images from the repo root:  sh docs/render-previews.sh -->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { margin: 0; font-family: Roboto, -apple-system, "Segoe UI", sans-serif; display: flex; }
+  .theme { flex: none; padding: 16px; }
+  .theme h3 { margin: 0 4px 8px; font-size: 13px; font-weight: 400; color: var(--secondary-text-color); }
+  .theme psn-friends-card { display: block; margin-bottom: 16px; }
+  /* A section column of a two-column dashboard on a small wall panel in landscape: somewhere between these two */
+  .x2i { width: 440px; }
+  .x2i-narrow { width: 380px; }
+  .light {
+    background: #f2f2f2; --card-background-color: #fff; --ha-card-border-color: #e0e0e0;
+    --primary-text-color: #212121; --secondary-text-color: #727272; --divider-color: #e0e0e0;
+    --disabled-text-color: #bdbdbd;
+  }
+  .dark {
+    background: #111; --card-background-color: #1c1c1c; --ha-card-border-color: #2c2c2c;
+    --primary-text-color: #e1e1e1; --secondary-text-color: #9b9b9b; --divider-color: #2c2c2c;
+    --disabled-text-color: #6f6f6f;
+  }
+  .theme { --success-color: #43a047; --warning-color: #ffa600; --error-color: #db4437; --info-color: #039be5; }
+</style>
+</head>
+<body>
+<script type="module">
+  import * as mdi from "https://cdn.jsdelivr.net/npm/@mdi/js@7.4.47/mdi.js";
+  const toKey = (name) => "mdi" + name.replace("mdi:", "").split("-").map((p) => p[0].toUpperCase() + p.slice(1)).join("");
+
+  customElements.define("ha-card", class extends HTMLElement {
+    constructor() {
+      super();
+      this.attachShadow({ mode: "open" }).innerHTML =
+        `<style>:host{display:block;background:var(--card-background-color);border:1px solid var(--ha-card-border-color);border-radius:12px}</style><slot></slot>`;
+    }
+  });
+  customElements.define("ha-icon", class extends HTMLElement {
+    static get observedAttributes() { return ["icon"]; }
+    attributeChangedCallback() {
+      this.style.display = "inline-flex";
+      const s = "var(--mdc-icon-size, 24px)";
+      this.innerHTML = `<svg viewBox="0 0 24 24" style="width:${s};height:${s};display:block;fill:currentColor"><path d="${mdi[toKey(this.getAttribute("icon"))] || ""}"/></svg>`;
+    }
+  });
+
+  await import("../dist/psn-friends-card.js");
+
+  const lang = new URLSearchParams(location.search).get("lang") === "de" ? "de" : "en";
+
+  // Stand-in pictures: a face for the avatar, a block for the game cover
+  const svg = (body) => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">${body}</svg>`);
+  const face = (bg) => svg(`<rect width="64" height="64" fill="${bg}"/><circle cx="32" cy="25" r="12" fill="#fff" opacity=".9"/><path d="M10 64c0-14 10-22 22-22s22 8 22 22z" fill="#fff" opacity=".9"/>`);
+  const cover = (a, b) => svg(`<rect width="64" height="64" fill="${a}"/><path d="M0 64 64 0v64z" fill="${b}"/><circle cx="22" cy="22" r="9" fill="#fff" opacity=".85"/>`);
+  const ago = (min) => new Date(Date.now() - min * 60000).toISOString();
+
+  // [slug, name, status, game, minutes since last online, avatar, cover]
+  const PEOPLE = [
+    ["nachtfalke_77", "Nachtfalke_77", "offline", "", 190, face("#7e57c2")],
+    ["kicker_tom", "Kicker_Tom", "availabletoplay", "Rocket Arena Championship 2027 – Ultimate Edition", 0, face("#ef6c00"), cover("#1565c0", "#00acc1")],
+    ["lena_plays", "LenaPlays", "availabletocommunicate", "", 0, face("#d81b60")],
+    ["dr_pixel", "Dr_Pixel", "availabletoplay", "", 0, ""],
+    ["old_buddy", "OldBuddy", "offline", "", 60 * 24 * 9, face("#546e7a")],
+    ["busy_ben", "BusyBen", "busy", "", 0, face("#2e7d32")],
+  ];
+
+  const hass = (people, { own = true } = {}) => {
+    const h = { locale: { language: lang }, language: lang, states: {}, entities: {}, devices: {} };
+    const add = (dev, id, key, state, picture) => {
+      h.states[id] = { entity_id: id, state, attributes: picture ? { entity_picture: picture } : {} };
+      h.entities[id] = { entity_id: id, device_id: dev, platform: "playstation_network", translation_key: key };
+    };
+    const person = ([slug, name, status, game, last, avatar, pic], sub) => {
+      const dev = `dev_${slug}`;
+      h.devices[dev] = { id: dev, name, config_entries_subentries: { entry1: [sub] } };
+      add(dev, `sensor.${slug}_online_status`, "online_status", status);
+      add(dev, `sensor.${slug}_online_id`, "online_id", name);
+      add(dev, `sensor.${slug}_now_playing`, "now_playing", game || "unknown");
+      add(dev, `sensor.${slug}_last_online`, "last_online", last ? ago(last) : "unavailable");
+      add(dev, `image.${slug}_avatar`, "avatar", avatar ? "2026-12-22T08:00:00+00:00" : "unknown", avatar);
+      add(dev, `image.${slug}_now_playing`, "now_playing_image", pic ? "2026-12-22T08:00:00+00:00" : "unknown", pic);
+    };
+    people.forEach((p, i) => person(p, `sub${i}`));
+    // The own account sits on the entry itself and must not show up as a friend
+    if (own) person(["mein_konto", "MeinKonto", "availabletoplay", "", 0, face("#000")], null);
+    return h;
+  };
+
+  const pick = (...slugs) => slugs.map((s) => PEOPLE.find((p) => p[0] === s));
+  const FOUR = hass(pick("nachtfalke_77", "kicker_tom", "lena_plays", "dr_pixel"));
+  const ALL = hass(PEOPLE);
+  const QUIET = hass(pick("nachtfalke_77", "old_buddy"));
+
+  for (const theme of ["light", "dark"]) {
+    const col = document.createElement("div");
+    col.className = `theme ${theme}`;
+    document.body.appendChild(col);
+    for (const [label, h, width, config] of [
+      ["four friends in one line, no configuration", FOUR, "x2i", {}],
+      ["six friends, four shown, narrow column, without title", ALL, "x2i-narrow", { hide_title: true }],
+      ["layout: list", FOUR, "x2i", { layout: "list" }],
+      ["list, chosen friends with an own name, hide_title", ALL, "x2i", { layout: "list", hide_title: true, friends: [
+        { entity: "sensor.busy_ben_online_status", name: "Ben" }, "sensor.old_buddy_online_status" ] }],
+      ["nobody online, hide_offline", QUIET, "x2i", { hide_offline: true }],
+    ]) {
+      const head = document.createElement("h3");
+      head.textContent = label;
+      const c = document.createElement("psn-friends-card");
+      c.className = width;
+      c.setConfig(config);
+      c.hass = h;
+      col.append(head, c);
+    }
+  }
+</script>
+</body>
+</html>

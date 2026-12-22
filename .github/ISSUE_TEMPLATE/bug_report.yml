@@ -1,0 +1,46 @@
+name: Bug report
+description: The card shows something wrong, misses a friend or shows the wrong status, shows an error or does not load.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: card_version
+    attributes:
+      label: Card version
+      description: Shown in the browser console (F12) as `psn-friends-card x.y.z`.
+    validations:
+      required: true
+  - type: input
+    id: ha_version
+    attributes:
+      label: Home Assistant version
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser or app
+      placeholder: e.g. Chrome 131, HA Companion app on iOS, Shelly Wall Display
+  - type: textarea
+    id: yaml
+    attributes:
+      label: Card YAML
+      render: yaml
+  - type: textarea
+    id: sensors
+    attributes:
+      label: Affected friend
+      description: >
+        For a friend who is missing or shown with the wrong status: the states of that
+        friend's sensors (Developer tools → States, filter by the friend's name). Leave
+        out names and online IDs you do not want to publish.
+      render: yaml
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot

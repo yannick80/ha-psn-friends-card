@@ -12,7 +12,7 @@
 (function () {
 "use strict";
 
-const VERSION = "0.1.0";
+const VERSION = "0.2.0";
 
 const PLATFORM = "playstation_network";
 const DEFAULT_COUNT = 4;

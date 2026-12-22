@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## Unreleased
 
+## 0.2.0 - 2026-12-22
+
 ### Changed
 
 - Friends who are offline are sorted by when they were last online, the most

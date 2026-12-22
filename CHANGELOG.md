@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## Unreleased
 
+## 0.1.0 - 2026-12-22
+
 ### Added
 
 - PSN friends card (`custom:psn-friends-card`): the friends added to the

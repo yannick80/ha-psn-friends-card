@@ -44,7 +44,7 @@ This card is not affiliated with or endorsed by Sony Interactive Entertainment. 
 | **Line below** | The game being played, or *Online*, *PS App*, *Away*, or when the friend was last online (*3 h ago*) |
 | **Header** | Title and how many friends are online |
 
-Who plays comes first, then online, PS App, away and offline. If you have more friends than the card shows, the ones that are offline drop out first. A tap on a friend opens the status sensor.
+Who plays comes first, then online, PS App, away and offline. Friends who are offline are sorted by when they were last online, the most recent first. If you have more friends than the card shows, the ones who were away longest drop out first. A tap on a friend opens the status sensor.
 
 With `layout: list` the card shows one row per friend instead, with more room for the game title.
 

@@ -217,6 +217,21 @@ test("who plays comes first, who is offline last, and only `count` are shown", (
   assert.deepEqual(Array.from(visibleFriends(infos, { count: 6, hide_offline: true }), (i) => i.status), ["playing", "online", "app", "away"]);
 });
 
+test("friends who are offline are sorted by when they were last online", () => {
+  const { visibleFriends } = loadCard().module.exports;
+  const infos = [
+    { name: "long", status: "offline", last: NOW - 245 * 86400000 },
+    { name: "never", status: "offline", last: 0 },
+    { name: "hours", status: "offline", last: NOW - 3 * 3600000 },
+    { name: "on", status: "online", last: NOW - 9 * 86400000 },
+    { name: "days", status: "offline", last: NOW - 2 * 86400000 },
+    { name: "never2", status: "offline", last: 0 },
+  ];
+  assert.deepEqual(Array.from(visibleFriends(infos, { count: 6 }), (i) => i.name), ["on", "hours", "days", "long", "never", "never2"]);
+  // With room for four, the ones who were away longest drop out
+  assert.deepEqual(Array.from(visibleFriends(infos, {}), (i) => i.name), ["on", "hours", "days", "long"]);
+});
+
 test("ago texts", () => {
   const ctx = loadCard();
   const { agoText } = ctx.module.exports;

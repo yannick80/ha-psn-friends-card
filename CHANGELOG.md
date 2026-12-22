@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## Unreleased
 
+### Changed
+
+- Friends who are offline are sorted by when they were last online, the most
+  recent first. Before, they kept the order of the integration or of `friends`.
+
 ## 0.1.0 - 2026-12-22
 
 ### Added

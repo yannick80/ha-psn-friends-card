@@ -80,7 +80,7 @@ In HACS, add `https://github.com/yannick80/ha-psn-friends-card` as a custom repo
 ### Manual installation
 
 1. Copy `psn-friends-card.js` to `config/www/`.
-2. Under **Settings** > **Dashboards** > three dots > **Resources**, add `/local/psn-friends-card.js?v=0.1.0` as **JavaScript module**.
+2. Under **Settings** > **Dashboards** > three dots > **Resources**, add `/local/psn-friends-card.js?v=0.2.0` as **JavaScript module**.
 3. Reload the browser. Raise the `?v=` number after each update.
 <!-- ha-marketplace:exclude-end -->
 

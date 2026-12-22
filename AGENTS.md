@@ -56,6 +56,9 @@ README.md, CHANGELOG.md, LICENSE
 - States of `online_status`: `offline`, `availabletoplay`,
   `availabletocommunicate`, `busy`. A game in `now_playing` makes a friend
   *playing* only when the friend is not offline.
+- Order: status rank, then among offline friends `last_online` (most recent
+  first, without a time last), then the order given. Online friends are not
+  sorted by time: theirs keeps moving and the tiles would jump.
 - `set hass` runs on every state change: the card renders again only when the
   signature of what it shows changed, so pictures do not flicker.
 - A picture that does not load is replaced by the first letter (avatar) or

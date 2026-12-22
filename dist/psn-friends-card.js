@@ -206,16 +206,23 @@ function friendInfo(hass, friend) {
   return info;
 }
 
-// Sorted by status, then in the order given; cut to `count`
+// Sorted by status; friends who are offline by when they were last online,
+// the most recent first; otherwise in the order given. Cut to `count`.
 function visibleFriends(infos, config) {
   const count = clampInt(config && config.count, DEFAULT_COUNT, 1, MAX_COUNT);
   const hideOffline = !!(config && config.hide_offline);
   return infos
     .map((info, index) => ({ info: info, index: index }))
     .filter((x) => !hideOffline || RANK[x.info.status] < RANK.offline)
-    .sort((a, b) => RANK[a.info.status] - RANK[b.info.status] || a.index - b.index)
+    .sort((a, b) => RANK[a.info.status] - RANK[b.info.status] || lastOrder(a.info, b.info) || a.index - b.index)
     .slice(0, count)
     .map((x) => x.info);
+}
+
+// Only among offline friends: the time of someone who is online keeps moving
+function lastOrder(a, b) {
+  if (a.status !== "offline" || b.status !== "offline") return 0;
+  return (b.last || 0) - (a.last || 0);
 }
 
 function agoText(last, now, t) {
